@@ -1,0 +1,65 @@
+# ==============================================================================
+# BASELINE CONFIGURATION - SEN2FIRE WILDFIRE SEMANTIC SEGMENTATION
+# ==============================================================================
+# Konfigurasi resmi baseline semantic segmentation untuk deteksi kebakaran hutan
+# menggunakan citra multispektral Sentinel-2 (12 kanal) dan model 2D U-Net.
+# ==============================================================================
+
+project:
+  name: "multispectral-wildfire-detection"
+  experiment_name: "baseline_unet_12ch"
+  dataset_name: "Sen2Fire"
+  random_seed: 42 # Seed untuk memastikan reproduktifitas eksperimen
+
+# --- Konfigurasi Data (Semantic Segmentation) ---
+data:
+  task_type: "segmentation"
+  image_size: 512              # Resolusi spasial patch asli (512x512)
+  in_channels: 12              # 12 kanal spektral Sentinel-2 L2A (tanpa aerosol pada baseline awal)
+  num_classes: 2               # Binary segmentation (0: background/non-fire, 1: wildfire)
+  scale_factor: 10000.0        # Faktor skala BOA reflectance resmi ESA (DN / 10000.0)
+  batch_size: 4                # Batch size optimal untuk GPU Colab T4 (16 GB VRAM)
+  num_workers: 2               # Jumlah subprocess worker untuk DataLoader
+  pin_memory: true             # Pinned memory untuk transfer cepat host ke GPU
+  
+  # Jalur manifest split resmi berbasis scene (mencegah spatial data leakage)
+  train_split_file: "data/splits/train.txt" # 1.458 patch (scene1, scene2)
+  val_split_file: "data/splits/val.txt"     # 504 patch (scene3)
+  test_split_file: "data/splits/test.txt"   # 504 patch (scene4)
+
+# --- Konfigurasi Arsitektur Model ---
+model:
+  architecture: "unet"
+  base_filters: 64
+  bilinear: true               # Upsampling bilinear pada decoder U-Net
+
+# --- Konfigurasi Pelatihan Model ---
+training:
+  epochs: 30                  # Jumlah epoch pelatihan
+  optimizer: "adam"           # Algoritma optimasi
+  learning_rate: 0.001        # Learning rate awal
+  weight_decay: 0.0001        # Regularisasi L2
+  mixed_precision: true       # Menggunakan torch.cuda.amp untuk efisiensi VRAM di Colab
+  device: "cuda"              # Target runtime ("cuda" di Colab, fallback "cpu" jika lokal)
+  
+  # Konfigurasi Loss Function (Weighted Cross-Entropy)
+  loss:
+    loss_type: "weighted_ce"
+    class_weights: [1.0, 10.0] # [weight_background, weight_fire] untuk menangani ketimpangan kelas ~3.39%
+
+# --- Metrik Evaluasi Utama ---
+evaluation:
+  primary_metric: "fire_iou"  # Metrik evaluasi utama: Intersection-over-Union kelas api
+  metrics:
+    - "fire_iou"
+    - "fire_f1"
+    - "fire_precision"
+    - "fire_recall"
+    - "miou"
+
+# --- Path Penyimpanan ---
+paths:
+  raw_data_dir: "data/raw"
+  processed_data_dir: "data/processed"
+  checkpoints_dir: "checkpoints"
+  figures_dir: "reports/figures"

@@ -1,0 +1,116 @@
+# ==============================================================================
+# GITIGNORE — Sen2Fire Multispectral Wildfire Detection
+# ==============================================================================
+
+# --- Datasets & large array/raster artifacts ---------------------------------
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+
+*.tif
+*.tiff
+*.geotiff
+*.h5
+*.hdf5
+*.nc
+*.npy
+*.npz
+*.parquet
+*.feather
+*.zip
+*.tar
+*.tar.gz
+*.7z
+*.rar
+
+# --- Model weights, checkpoints & exported graphs ----------------------------
+checkpoints/*
+!checkpoints/.gitkeep
+
+*.pt
+*.pth
+*.ckpt
+*.bin
+*.onnx
+*.safetensors
+*.tflite
+*.pb
+*.h5
+
+# --- Generated reports (curated figures live in docs/figures/) ---------------
+reports/figures/*
+!reports/figures/.gitkeep
+
+# --- Python cache, build artifacts & tooling ---------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+.installed.cfg
+*.egg
+
+# --- Notebook & test caches ---------------------------------------------------
+.ipynb_checkpoints/
+**/.ipynb_checkpoints/
+*.nbconvert.ipynb
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.nox/
+.coverage
+.coverage.*
+htmlcov/
+
+# --- Virtual environments -----------------------------------------------------
+venv/
+.venv/
+.venv*/
+env/
+ENV/
+env.bak/
+venv.bak/
+conda-env/
+ENV*/
+
+# --- Secrets & local credentials ---------------------------------------------
+.env
+.env.*
+!.env.example
+kaggle.json
+.kaggle/
+secrets.yaml
+credentials.json
+*.pem
+*.key
+*.token
+
+# --- Experiment tracking & logs ----------------------------------------------
+wandb/
+mlruns/
+lightning_logs/
+*.log
+*.out
+events.out.tfevents.*
+
+# --- OS & editor junk ---------------------------------------------------------
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+*.swp
+*.swo
+*~
